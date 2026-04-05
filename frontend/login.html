@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Login</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        /* Progress Bar Section */
+        .progress-wrapper {
+            margin-bottom: 2rem;
+        }
+
+        .steps {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .bar-container {
+            height: 6px;
+            background: #334155;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 66%; /* Representing Step 2 of 3 */
+            background: linear-gradient(90deg, var(--primary), #a855f7);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .footer-text {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-wrapper">
+        <span class="steps">Step 2 of 3</span>
+        <div class="bar-container">
+            <div class="bar-fill"></div>
+        </div>
+    </div>
+
+    <h2>Welcome Back</h2>
+
+    <div class="input-group">
+        <input id="username" type="text" placeholder="Username" autocomplete="off">
+    </div>
+
+    <div class="input-group">
+        <input id="password" type="password" placeholder="Password">
+    </div>
+
+    <button id="loginBtn" onclick="login()">Sign In</button>
+
+    <p class="footer-text">Forgot password? <span style="color:var(--primary); cursor:pointer;">Reset here</span></p>
+</div>
+
+<script>
+    async function login() {
+        const btn = document.getElementById('loginBtn');
+        const userVal = document.getElementById('username').value;
+        const passVal = document.getElementById('password').value;
+
+        // Visual feedback
+        btn.innerText = "Authenticating...";
+        btn.style.opacity = "0.7";
+
+        try {
+            const res = await fetch("http://localhost:3000/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: userVal,
+                    password: passVal
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.username) {
+                localStorage.setItem("username", data.username);
+                window.location = "dashboard.html";
+            } else {
+                alert("Invalid Credentials");
+                btn.innerText = "Login";
+                btn.style.opacity = "1";
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Server Error. Is the backend running?");
+            btn.innerText = "Login";
+            btn.style.opacity = "1";
+        }
+    }
+</script>
+
+</body>
+</html>

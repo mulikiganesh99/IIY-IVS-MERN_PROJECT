@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        /* Profile Data Card */
+        #p {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .data-item {
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .label {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .value {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>👤 User Profile</h2>
+    <div id="p">Loading profile...</div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+    async function load() {
+        const username = localStorage.getItem("username");
+        const profileDiv = document.getElementById("p");
+
+        try {
+            const res = await fetch("http://localhost:3000/profile/" + username);
+            const user = await res.json();
+
+            profileDiv.innerHTML = `
+                <div class="data-item">
+                    <span class="label">Username</span>
+                    <span class="value">${user.username}</span>
+                </div>
+                <div class="data-item">
+                    <span class="label">Selected Path</span>
+                    <span class="value">${user.interest || 'Not selected'}</span>
+                </div>
+            `;
+        } catch (err) {
+            profileDiv.innerHTML = `<span style="color: #ef4444;">Error loading profile.</span>`;
+        }
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location = "login.html";
+    }
+
+    load();
+</script>
+
+</body>
+</html>
